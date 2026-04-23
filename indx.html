@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Survival Korean Quiz 200</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --secondary: #7c3aed;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+      /* 모든 화면은 기본적으로 숨김 */
+.screen {
+    display: none; 
+}
+
+/* active 클래스가 붙은 화면만 보임 */
+.screen.active {
+    display: block;
+}
+
+        body { 
+            font-family: 'Pretendard', sans-serif;
+            background-color: var(--bg); 
+            margin: 0; padding: 0; display: flex; justify-content: center; min-height: 100vh;
+        }
+        
+        .quiz-app {
+            width: 100%;
+            max-width: 900px;
+            background: var(--card);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 40px rgba(0,0,0,0.05);
+        }
+
+        .top-window-notice {
+            display: none;
+            background: #fff9c4; border-bottom: 1px solid #fbc02d; 
+            padding: 10px; text-align: center;
+            cursor: pointer; font-size: 1.3rem; font-weight: 800; color: #f57f17;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white; padding: 25px 20px; text-align: center;
+            font-size: 1.8rem; font-weight: 900; letter-spacing: -1px;
+        }
+
+        .content-area { padding: 20px; flex: 1; display: flex; flex-direction: column; align-items: center; }
+
+        .menu-screen, .quiz-screen { display: none; width: 100%; text-align: center; }
+        .active { display: flex; flex-direction: column; align-items: center; }
+
+        /* 부제목 크기 조절 */
+        .menu-intro { margin: 15px 0 25px 0; text-align: center; }
+        .menu-intro h2 { font-size: 1.4rem; font-weight: 900; color: var(--primary); margin: 0 0 8px 0; }
+        .menu-intro p { font-size: 1.1rem; font-weight: 700; color: #64748b; margin: 0; }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px; 
+            width: 100%; 
+        }
+        
+        /* 카테고리 버튼 글자 크기 조절 */
+        .cat-btn {
+            background: #fff;
+            border: 1px solid #e2e8f0; padding: 25px 10px; border-radius: 15px;
+            cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; align-items: center;
+            justify-content: center; gap: 10px;
+            font-size: 1.2rem; font-weight: 800; color: var(--text); /* 기존보다 키움 */
+        }
+        .cat-btn:active { transform: scale(0.97); }
+        .cat-btn .emoji { font-size: 2.2rem; } /* 이모지 크기도 확대 */
+
+        .situation-tag { background: #ffeb3b; padding: 6px 20px; border-radius: 50px; font-weight: 900; font-size: 0.95rem; margin-bottom: 12px; display: inline-block; }
+        
+        .kr-text { font-size: 2.4rem; font-weight: 900; color: #000; margin: 10px 0 5px 0; word-break: keep-all; }
+        .rom-text { font-size: 1.7rem; color: var(--primary); font-weight: 700; margin-bottom: 25px; font-style: italic; }
+
+        .control-group { display: flex; justify-content: center; gap: 15px; margin-bottom: 20px; }
+        .btn-main {
+            width: 100px;
+            height: 85px; border-radius: 20px; border: 1px solid #e2e8f0;
+            background: #fff; cursor: pointer; display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            font-weight: 800;
+        }
+        .btn-main.recording { background: #ef4444; color: white; border: none; }
+        .btn-main .icon { font-size: 1.8rem; margin-bottom: 4px; }
+        .btn-main span { font-size: 0.9rem; color: #64748b; }
+
+        .options-container { display: grid; gap: 10px; width: 100%; max-width: 550px; }
+        .opt-item {
+            background: #fff;
+            border: 2.5px solid var(--primary); color: var(--primary); 
+            padding: 18px; border-radius: 15px; font-weight: 800; font-size: 1.2rem; cursor: pointer;
+        }
+
+        .back-link { 
+            margin-top: 25px; 
+            background: #f1f5f9; 
+            border: 1px solid #e2e8f0; 
+            color: #64748b; 
+            padding: 12px 30px; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: 800; 
+            font-size: 1.4rem; 
+            text-decoration: none; 
+            margin-bottom: 10px;
+        }
+.game-ad-bar {
+    width: 95%;
+    max-width: 600px;
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 15px 10px 10px 10px; /* 하단 여백 조절 */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    margin: 15px auto 10px auto;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+/* 1. 광고 배너 전체 박스 (상대 위치 설정 추가) */
+.game-ad-bar {
+    width: 100%; /* 제목 줄만큼 확장 */
+    max-width: 900px; /* 제목 너비와 통일 [cite: 5] */
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 25px 15px 15px 15px; /* 상단 여백을 태극기 자리를 위해 늘림 */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    margin: 20px auto;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    position: relative; /* 태극기 위치 기준점  */
+}
+
+/* 2. 돌출된 입체 태극기 아이콘 */
+.korea-badge {
+    position: absolute;
+    top: -15px; /* 박스 위로 돌출 */
+    left: 20px;
+    width: 50px;
+    height: 50px;
+    background: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    z-index: 10;
+    border: 3px solid #ffeb3b; /* 버튼색과 맞춤 [cite: 43] */
+}
+
+/* 3. 더 튀어 보이는 노란색 버튼 */
+.esim-btn-link {
+    background: linear-gradient(135deg, #ffeb3b, #fbc02d); /* 그라데이션 추가 [cite: 43] */
+    color: #000; 
+    padding: 12px 40px; 
+    border-radius: 15px;
+    font-size: 1.7rem; 
+    text-decoration: none; 
+    font-weight: 900; 
+    white-space: nowrap;
+    box-shadow: 0 6px 0px #d4a017; /* 더 두꺼운 입체 그림자 [cite: 44] */
+    transition: all 0.1s;
+    display: inline-block;
+}
+
+.esim-btn-link:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0px #d4a017;
+}
+
+.ad-moving-text {
+    color: #1e293b; font-size: 17px; font-weight: 800; text-align: center; [cite: 42]
+}    
+
+ .wide-slim-banner {
+    display: block;
+    width: 100%;          /* 부모 요소 안에서 가로 100% 사용 [cite: 4] */
+    max-width: 900px;     /* 게임 제목(header) 폭인 900px과 동일하게 설정  */
+    height: 120px;        /* 현재 만족하시는 높이로 고정  */
+    margin: 15px auto;    /* 중앙 정렬 [cite: 40] */
+    border-radius: 15px;  /* 모서리 곡률 조절 [cite: 39] */
+    
+    /* 배경 이미지 설정 */
+    background-image: url('https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgRHptPLCnCEmK8sdSCq8vvDWd_FG_d5umIf7DBtvxTPGHNRR2z8f68GbRytUcculUhe3K3Q1v_LfYjqcxmQtKH12a0MGc9up1UB-F3CvR8WLp9bt3ffZYek_SS9lMqBTfSvBMoq0oOT5tnz5nkMfyiC7dA3oQJJgP-TZ2o797Pvw3AUxfYQ__uOMQVgzQ/s320/3333.jpg');
+    
+    /* 핵심 수정: 이미지를 가로세로 상자 크기에 100% 강제로 맞춤 */
+    background-size: 100% 100%; 
+    background-position: center;
+    background-repeat: no-repeat;
+    
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1); /* 미세한 그림자 효과 [cite: 41] */
+    overflow: hidden;
+}
+
+/* 모바일 화면 최적화 */
+@media (max-width: 600px) {
+    .wide-slim-banner {
+        width: 100%;      /* 모바일에서도 가로 꽉 차게 [cite: 4] */
+        height: 100px;    /* 모바일에서는 높이를 살짝 줄여 비율 유지 [cite: 56] */
+    }
+}      
+
+      
+
+        
+
+        @media (max-width: 600px) {
+            .kr-text { font-size: 2.2rem; }
+            .btn-main { width: 85px; height: 80px; }
+            .ad-moving-text { font-size: 15px; }
+            .menu-intro h2 { font-size: 1.3rem; } /* 모바일 부제목 최적화 */
+            .cat-btn { font-size: 1.1rem; } /* 모바일 카테고리 글자 최적화 */
+        }
+      /* 카테고리 화면 전용 왕 태극기 */
+.big-korea-badge {
+    width: 75px;
+    height: 75px;
+    background: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem; /* 아이콘 크기 확대 */
+    box-shadow: 0 6px 12px rgba(0,0,0,0.2); /* 더 깊은 입체감 */
+    border: 4px solid #ffeb3b;
+    margin: 0 auto -10px auto; /* 아래 LOOK 글자와 자연스럽게 겹치도록 마진 조정 */
+    z-index: 5;
+    position: relative;
+    animation: bounce 2s infinite; /* 살짝 움직이는 효과 추가 */
+}
+
+/* 톡톡 튀는 애니메이션 */
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+    </style>
+</head>
+<body>
+
+<div class="quiz-app">
+    <div id="top-open-btn" class="top-window-notice" onclick="forceExternalBrowser()">
+        🔗 FB.TikTok / Sound Problem? >> Click here to open in Now Window
+    </div>
+
+    <div class="header">Survival Korean Quiz 200</div>
+
+    <div class="content-area">
+        <div id="menu-screen" class="screen active">
+    <header class="header">
+        <div class="big-korea-badge">🇰🇷</div>
+        
+        <div class="logo">LOOK</div>
+        <p>Listen and Repeat</p>
+    </header>
+
+    <div class="menu-intro">
+        <h2>Master these 200 phrases for your trip!</h2>
+        <pCATEGORY</p>
+    </div>
+    
+    <div class="category-grid" id="category-list"></div>
+
+    <a href="https://litt.ly/koreanshop" target="_blank" class="wide-slim-banner"></a>
+</div>
+
+        <div id="quiz-screen" class="quiz-screen">
+            <div class="situation-tag" id="situation">---</div>
+            <div class="kr-text" id="korean-sentence">---</div>
+            <div class="rom-text" id="romanization">---</div>
+
+            <div class="control-group">
+                <button class="btn-main" onclick="speak()">
+                    <span class="icon">🔊</span><span>LISTEN</span>
+                </button>
+                <button class="btn-main" id="mic-btn" onclick="startSpeechRecognition()">
+                    <span class="icon">🎤</span><span>SPEAK</span>
+                </button>
+                <button class="btn-main" style="background:#e0e7ff; color:var(--primary);" onclick="nextQuiz()">
+                    <span class="icon">⏭️</span><span>NEXT</span>
+                </button>
+            </div>
+            
+            <div id="feedback" style="height: 35px; font-weight: 900; font-size: 1.4rem; margin-bottom: 10px;"></div>
+            <div class="options-container" id="options-container"></div>
+            
+            <button class="back-link" onclick="goHome()">Back to Menu</button>
+
+           <div class="game-ad-bar">
+    <div class="korea-badge">🇰🇷</div>
+    
+    <a href="https://breezesim.com/products/esim-south-korea?sca_ref=10996533.84IFCCRU2g" target="_blank" class="esim-btn-link">Get Korea eSIM</a>
+    
+    <div class="ad-moving-text" id="ad-content">No internet in Korea? You'll need data!</div>
+    
+    <div class="ad-fixed-small">+ Available in 200 countries</div>
+</div>
+
+<a href="https://litt.ly/koreanshop" target="_blank" class="wide-slim-banner"></a>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentIdx = 0;
+    let activeCatId = "";
+    let currentCategoryData = [];
+    let silenceTimer = null;
+// 외부 브라우저 강제 실행 함수
+function forceExternalBrowser() {
+    const url = window.location.href.replace(/^https?:\/\//, '');
+    const userAgent = navigator.userAgent.toLowerCase();
+
+    // 1. 카카오톡 인앱 브라우저 대응
+    if (userAgent.includes('kakaotalk')) {
+        location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(window.location.href);
+    } 
+    // 2. 안드로이드 (페이스북, 인스타, 틱톡 등) 대응
+    else if (userAgent.includes('android')) {
+        location.href = 'intent://' + url + '#Intent;scheme=https;package=com.android.chrome;end';
+    } 
+    // 3. iOS (아이폰) 페이스북 등 대응
+    else if (userAgent.includes('iphone') || userAgent.includes('ipad') || userAgent.includes('ipod')) {
+        // iOS는 보안상 직접 실행이 어려우므로 새 창 시도 후 안내
+        window.open(window.location.href, '_blank');
+        alert("If the sound doesn't work, please click the '...' menu and select 'Open in Safari'.");
+    } 
+    // 4. 기타 기본 새 창
+    else {
+        window.open(window.location.href, '_blank', 'width=900,height=1050');
+    }
+}
+
+// 페이지 로드 시 인앱 브라우저 여부 확인하여 공지 노출
+document.addEventListener('DOMContentLoaded', () => {
+    initMenu();
+    
+    const userAgent = navigator.userAgent.toLowerCase();
+    const isInApp = /kakaotalk|fbav|instagram|line|naver|snapchat|zum|tistory/i.test(userAgent);
+    
+    if (isInApp) {
+        document.getElementById('top-open-btn').style.display = 'block';
+        // 퀴즈 화면이 아니더라도 인앱이면 상단 바를 항상 보여줍니다.
+    }
+});
+    const allQuizData = {
+    "cat1": { emoji: "👋", name: "Greetings", data: [
+        { kr: "안녕하세요", rom: "An-nyeong-ha-se-yo", en: "Hello" }, { kr: "감사합니다", rom: "Gam-sa-ham-ni-da", en: "Thank you" }, { kr: "죄송합니다", rom: "Joe-song-ham-ni-da", en: "I'm sorry" }, { kr: "저기요", rom: "Jeo-gi-yo", en: "Excuse me" }, { kr: "실례합니다", rom: "Sil-lye-ham-ni-da", en: "Excuse me (passing)" },
+        { kr: "네", rom: "Ne", en: "Yes" }, { kr: "아니요", rom: "A-ni-yo", en: "No" }, { kr: "맞아요", rom: "Ma-ja-yo", en: "That's right" }, { kr: "잘 가요", rom: "Jal ga-yo", en: "Goodbye" }, { kr: "이름이 뭐예요?", rom: "I-reum-i mwo-ye-yo?", en: "What's your name?" },
+        { kr: "반가워요", rom: "Ban-ga-wo-yo", en: "Nice to meet you" }, { kr: "부탁합니다", rom: "Bu-tak-ham-ni-da", en: "Please" }, { kr: "괜찮아요", rom: "Gwaen-chan-a-yo", en: "It's okay" }, { kr: "잘 몰라요", rom: "Jal mol-la-yo", en: "I don't know" }, { kr: "조금요", rom: "Jo-geum-yo", en: "A little bit" },
+        { kr: "천천히 말해주세요", rom: "Cheon-cheon-hi mal-hae-ju-se-yo", en: "Speak slowly" }, { kr: "영어 하세요?", rom: "Yeong-eo ha-se-yo?", en: "Do you speak English?" }, { kr: "한국어 못해요", rom: "Han-gu-geo mot-hae-yo", en: "I can't speak Korean" }, { kr: "다시 말해주세요", rom: "Da-si mal-hae-ju-se-yo", en: "Repeat please" }, { kr: "수고하세요", rom: "Su-go-ha-se-yo", en: "Good job/Goodbye" }
+    ]},
+    "cat2": { emoji: "✈️", name: "Airport", data: [
+        { kr: "여권 여기 있어요", rom: "Yeo-gwon yeo-gi is-seo-yo", en: "Passport is here" }, { kr: "여행 왔어요", rom: "Yeo-haeng was-seo-yo", en: "I'm here for travel" }, { kr: "관광이에요", rom: "Gwan-gwang-i-e-yo", en: "For sightseeing" }, { kr: "짐 어디서 찾아요?", rom: "Jim eo-di-seo cha-ja-yo?", en: "Where is the luggage?" }, { kr: "유심 카드 어디서 사요?", rom: "Yu-sim ka-deu eo-di-seo sa-yo?", en: "Where to buy USIM?" },
+        { kr: "환전 어디서 해요?", rom: "Hwan-jeon eo-di-seo hae-yo?", en: "Where to exchange money?" }, { kr: "와이파이 있어요?", rom: "Wa-i-pa-i is-seo-yo?", en: "Is there WiFi?" }, { kr: "공항버스 어디서 타요?", rom: "Gong-hang-beo-seu eo-di-seo ta-yo?", en: "Where is airport bus?" }, { kr: "택시 어디서 타요?", rom: "Taek-si eo-di-seo ta-yo?", en: "Where to take a taxi?" }, { kr: "호텔로 가주세요", rom: "Ho-tel-lo ga-ju-se-yo", en: "Go to the hotel" },
+        { kr: "얼마나 걸려요?", rom: "Eol-ma-na geol-lyeo-yo?", en: "How long does it take?" }, { kr: "도와주세요", rom: "Do-wa-ju-se-yo", en: "Please help" }, { kr: "영수증 주세요", rom: "Yeong-su-jeung ju-se-yo", en: "Receipt please" }, { kr: "예약했어요", rom: "Ye-yak-haes-seo-yo", en: "I made a reservation" }, { kr: "입국 신고서 주세요", rom: "Ip-guk sin-go-seo ju-se-yo", en: "Arrival card please" },
+        { kr: "물 좀 주세요", rom: "Mul jom ju-se-yo", en: "Water please" }, { kr: "지도 있어요?", rom: "Ji-do is-seo-yo?", en: "Do you have a map?" }, { kr: "화장실 어디예요?", rom: "Hwa-jang-sil eo-di-ye-yo?", en: "Where is the restroom?" }, { kr: "안내 데스크 어디예요?", rom: "An-nae de-seu-keu eo-di-ye-yo?", en: "Where is information?" }, { kr: "여기요", rom: "Yeo-gi-yo", en: "Here/Over here" }
+    ]},
+    "cat3": { emoji: "🚌", name: "Transport", data: [
+        { kr: "교통카드 어디서 사요?", rom: "Gyo-tong-ka-deu eo-di-seo sa-yo?", en: "Where to buy T-money?" }, { kr: "충전해 주세요", rom: "Chung-jeon-hae ju-se-yo", en: "Top up please" }, { kr: "지하철역 어디예요?", rom: "Ji-ha-cheol-yeok eo-di-ye-yo?", en: "Where is the subway?" }, { kr: "버스 정류장 어디예요?", rom: "Beo-seu jeong-ryu-jang eo-di-ye-yo?", en: "Where is the bus stop?" }, { kr: "이 버스 가요?", rom: "I beo-seu ga-yo?", en: "Does this bus go?" },
+        { kr: "이번 역 어디예요?", rom: "I-beon yeok eo-di-ye-yo?", en: "What station is this?" }, { kr: "다음 역 내려요", rom: "Da-eum yeok nae-ryeo-yo", en: "Get off at next station" }, { kr: "문 열어주세요", rom: "Mun yeol-eo-ju-se-yo", en: "Open the door" }, { kr: "내려요!", rom: "Nae-ryeo-yo!", en: "I'm getting off!" }, { kr: "잠시만요", rom: "Jam-si-man-yo", en: "Wait a second" },
+        { kr: "여기서 멀어요?", rom: "Yeo-gi-seo meol-eo-yo?", en: "Is it far from here?" }, { kr: "걸어갈 수 있어요?", rom: "Geol-eo-gal su is-seo-yo?", en: "Can I walk there?" }, { kr: "왼쪽으로 가요", rom: "Oen-jjok-eu-ro ga-yo", en: "Go left" }, { kr: "오른쪽으로 가요", rom: "O-reun-jjok-eu-ro ga-yo", en: "Go right" }, { kr: "똑바로 가요", rom: "Ttok-ba-ro ga-yo", en: "Go straight" },
+        { kr: "뒤로 가요", rom: "Dwi-ro ga-yo", en: "Go back" }, { kr: "몇 정거장 가요?", rom: "Myeot jeong-geo-jang ga-yo?", en: "How many stops?" }, { kr: "길을 잃었어요", rom: "Gil-eul il-eos-seo-yo", en: "I'm lost" }, { kr: "요금 얼마예요?", rom: "Yo-geum eol-ma-na-ye-yo?", en: "How much is the fare?" }, { kr: "카드로 할게요", rom: "Ka-deu-ro hal-ge-yo", en: "I'll pay by card" }
+    ]},
+    "cat4": { emoji: "☕", name: "Cafe/Snack", data: [
+        { kr: "아메리카노 하나요", rom: "A-me-ri-ka-no ha-na-yo", en: "One Americano" }, { kr: "따뜻한 거요", rom: "Tta-tteut-han geo-yo", en: "Hot one" }, { kr: "차가운 거요", rom: "Cha-ga-un geo-yo", en: "Cold one" }, { kr: "테이크아웃요", rom: "Te-i-keu-a-ut-yo", en: "Take away" }, { kr: "여기서 먹을게요", rom: "Yeo-gi-seo meog-eul-ge-yo", en: "Eat here" },
+        { kr: "빨대 주세요", rom: "Ppal-dae ju-se-yo", en: "Straw please" }, { kr: "설탕 빼주세요", rom: "Seol-tang ppae-ju-se-yo", en: "No sugar" }, { kr: "우유 넣지 마세요", rom: "U-yu neoh-ji ma-se-yo", en: "No milk" }, { kr: "와이파이 비번 뭐예요?", rom: "Wa-i-pa-i bi-beon mwo-ye-yo?", en: "WiFi password?" }, { kr: "이거 맛있어요?", rom: "I-geo mas-is-seo-yo?", en: "Is this delicious?" },
+        { kr: "맵지 않게 해주세요", rom: "Maep-ji an-ge hae-ju-se-yo", en: "Not spicy please" }, { kr: "포장해 주세요", rom: "Po-jang-hae ju-se-yo", en: "Pack it please" }, { kr: "물티슈 주세요", rom: "Mul-ti-syu ju-se-yo", en: "Wet tissue please" }, { kr: "추천해 주세요", rom: "Chu-cheon-hae ju-se-yo", en: "Recommend please" }, { kr: "제일 인기 있는 게 뭐예요?", rom: "Je-il in-gi it-neun ge mwo-ye-yo?", en: "What's most popular?" },
+        { kr: "컵 하나 더 주세요", rom: "Keop ha-na deo ju-se-yo", en: "One more cup" }, { kr: "달아요?", rom: "Dal-a-yo?", en: "Is it sweet?" }, { kr: "뜨거워요", rom: "Tteu-geo-wo-yo", en: "It's hot" }, { kr: "차가워요", rom: "Cha-ga-wo-yo", en: "It's cold" }, { kr: "잘 먹겠습니다", rom: "Jal meog-get-seum-ni-da", en: "Bon appetit" }
+    ]},
+    "cat5": { emoji: "🍴", name: "Restaurant", data: [
+        { kr: "몇 명이에요?", rom: "Myeot myeong-i-e-yo?", en: "How many people?" }, { kr: "두 명이에요", rom: "Du myeong-i-e-yo", en: "Two people" }, { kr: "자리 있어요?", rom: "Ja-ri is-seo-yo?", en: "Is there a seat?" }, { kr: "메뉴판 주세요", rom: "Me-nyu-pan ju-se-yo", en: "Menu please" }, { kr: "주문할게요", rom: "Ju-mun-hal-ge-yo", en: "Order please" },
+        { kr: "이거 주세요", rom: "I-geo ju-se-yo", en: "Give me this" }, { kr: "김치 더 주세요", rom: "Gim-chi deo ju-se-yo", en: "More Kimchi please" }, { kr: "젓가락 주세요", rom: "Jeot-ga-rak ju-se-yo", en: "Chopsticks please" }, { kr: "숟가락 주세요", rom: "Sut-ga-rak ju-se-yo", en: "Spoon please" }, { kr: "물 더 주세요", rom: "Mul deo ju-se-yo", en: "More water please" },
+        { kr: "앞접시 주세요", rom: "Ap-jeop-si ju-se-yo", en: "Extra plate please" }, { kr: "맵나요?", rom: "Maep-na-yo?", en: "Is it spicy?" }, { kr: "고기 빼주세요", rom: "Go-gi ppae-ju-se-yo", en: "No meat please" }, { kr: "땅콩 알레르기 있어요", rom: "Ttang-kong al-le-reu-gi is-seo-yo", en: "Peanut allergy" }, { kr: "계산서 주세요", rom: "Gye-san-seo ju-se-yo", en: "Bill please" },
+        { kr: "따로 계산해 주세요", rom: "Tta-ro gye-san-hae ju-se-yo", en: "Pay separately" }, { kr: "잘 먹었습니다", rom: "Jal meog-eot-seum-ni-da", en: "I enjoyed the meal" }, { kr: "화장실 안에 있어요?", rom: "Hwa-jang-sil an-e is-seo-yo?", en: "Restroom inside?" }, { kr: "주문 취소할게요", rom: "Ju-mun chwi-so-hal-ge-yo", en: "Cancel order" }, { kr: "맛있어요!", rom: "Mas-is-seo-yo!", en: "It's delicious!" }
+    ]},
+    "cat6": { emoji: "🛍️", name: "Shopping", data: [
+        { kr: "얼마예요?", rom: "Eol-ma-ye-yo?", en: "How much?" }, { kr: "너무 비싸요", rom: "Neo-mu bi-ssa-yo", en: "Too expensive" }, { kr: "깎아주세요", rom: "Kkak-ka-ju-se-yo", en: "Discount please" }, { kr: "서비스 주세요", rom: "Seo-bi-seu ju-se-yo", en: "Freebie please" }, { kr: "이거 뭐예요?", rom: "I-geo mwo-ye-yo?", en: "What is this?" },
+        { kr: "입어봐도 돼요?", rom: "Ib-eo-bwa-do dwae-yo?", en: "Can I try it on?" }, { kr: "더 큰 거 있어요?", rom: "Deo keun geo is-seo-yo?", en: "Any bigger size?" }, { kr: "더 작은 거 있어요?", rom: "Deo ja-geun geo is-seo-yo?", en: "Any smaller size?" }, { kr: "다른 색깔 있어요?", rom: "Da-reun saek-kkal is-seo-yo?", en: "Any other color?" }, { kr: "새 걸로 주세요", rom: "Sae geol-lo ju-se-yo", en: "Give me a new one" },
+        { kr: "카드 돼요?", rom: "Ka-deu dwae-yo?", en: "Do you take cards?" }, { kr: "현금 영수증 해주세요", rom: "Hyeon-geum yeong-su-jeung hae-ju-se-yo", en: "Cash receipt" }, { kr: "봉투 주세요", rom: "Bong-tu ju-se-yo", en: "Bag please" }, { kr: "환불해 주세요", rom: "Hwan-bul-hae ju-se-yo", en: "Refund please" }, { kr: "교환해 주세요", rom: "Gyo-hwan-hae ju-se-yo", en: "Exchange please" },
+        { kr: "그냥 구경할게요", rom: "Geu-nyang gu-gyeong-hal-ge-yo", en: "Just looking" }, { kr: "이거 하나 더 주세요", rom: "I-geo ha-na deo ju-se-yo", en: "One more of this" }, { kr: "유통기한 언제까지예요?", rom: "Yu-tong-gi-han eon-je-kka-ji-ye-yo?", en: "Expiry date?" }, { kr: "인기 많아요", rom: "In-gi manh-a-yo", en: "It's popular" }, { kr: "택배 돼요?", rom: "Taek-bae dwae-yo?", en: "Do you ship?" }
+    ]},
+    "cat7": { emoji: "📍", name: "Directions", data: [
+        { kr: "여기 어디예요?", rom: "Yeo-gi eo-di-ye-yo?", en: "Where am I?" }, { kr: "~어디 있어요?", rom: "~eo-di is-seo-yo?", en: "Where is ~?" }, { kr: "가까워요?", rom: "Ga-kka-wo-yo?", en: "Is it close?" }, { kr: "저기예요?", rom: "Jeo-gi-ye-yo?", en: "Is it over there?" }, { kr: "건너가세요", rom: "Geon-neo-ga-se-yo", en: "Cross the street" },
+        { kr: "계단 있어요?", rom: "Gye-dan is-seo-yo?", en: "Is there stairs?" }, { kr: "엘리베이터 어디예요?", rom: "El-li-be-i-teo eo-di-ye-yo?", en: "Where is elevator?" }, { kr: "지하예요?", rom: "Ji-ha-ye-yo?", en: "Is it basement?" }, { kr: "1층이에요", rom: "Il-cheung-i-e-yo", en: "It's 1st floor" }, { kr: "입구 어디예요?", rom: "Ip-gu eo-di-ye-yo?", en: "Where is entrance?" },
+        { kr: "출구 어디예요?", rom: "Chul-gu eo-di-ye-yo?", en: "Where is exit?" }, { kr: "편의점 어디예요?", rom: "Pyeon-ui-jeom eo-di-ye-yo?", en: "Where is CVS?" }, { kr: "약국 어디예요?", rom: "Yak-guk eo-di-ye-yo?", en: "Where is pharmacy?" }, { kr: "은행 어디예요?", rom: "Eun-haeng eo-di-ye-yo?", en: "Where is bank?" }, { kr: "길 건너편이에요", rom: "Gil geon-neo-pyeon-i-e-yo", en: "Across the street" },
+        { kr: "옆에 있어요", rom: "Yeop-e is-seo-yo", en: "It's next to" }, { kr: "앞에 있어요", rom: "Ap-e is-seo-yo", en: "It's in front of" }, { kr: "뒤에 있어요", rom: "Dwi-e is-seo-yo", en: "It's behind" }, { kr: "찾았어요!", rom: "Cha-jas-seo-yo!", en: "I found it!" }, { kr: "못 찾겠어요", rom: "Mot chat-ges-seo-yo", en: "I can't find it" }
+    ]},
+    "cat8": { emoji: "🏨", name: "Hotel", data: [
+        { kr: "예약 확인해 주세요", rom: "Ye-yak hwa-gin-hae ju-se-yo", en: "Check reservation" }, { kr: "체크인할게요", rom: "Che-keu-in-hal-ge-yo", en: "Check-in please" }, { kr: "체크아웃할게요", rom: "Che-keu-aut-hal-ge-yo", en: "Check-out please" }, { kr: "조식 몇 시예요?", rom: "Jo-sik myeot si-ye-yo?", en: "What time is breakfast?" }, { kr: "방이 너무 추워요", rom: "Bang-i neo-mu chu-wo-yo", en: "Room is too cold" },
+        { kr: "방이 너무 더워요", rom: "Bang-i neo-mu deo-wo-yo", en: "Room is too hot" }, { kr: "수건 더 주세요", rom: "Su-geon deo ju-se-yo", en: "More towels please" }, { kr: "휴지 주세요", rom: "Hyu-ji ju-se-yo", en: "Toilet paper please" }, { kr: "따뜻한 물 안 나와요", rom: "Tta-tteut-han mul an na-wa-yo", en: "No hot water" }, { kr: "불이 안 켜져요", rom: "Bul-i an kyeo-jye-yo", en: "Light doesn't turn on" },
+        { kr: "방 청소해 주세요", rom: "Bang cheong-so-hae ju-se-yo", en: "Clean the room" }, { kr: "짐 좀 맡겨주세요", rom: "Jim jom mat-gyeo-ju-se-yo", en: "Keep my bags" }, { kr: "열쇠 잃어버렸어요", rom: "Yeol-soe il-eo-beo-ryeos-seo-yo", en: "Lost my key" }, { kr: "몇 호예요?", rom: "Myeot ho-ye-yo?", en: "What room number?" }, { kr: "와이파이 안 돼요", rom: "Wa-i-pa-i an dwae-yo", en: "WiFi doesn't work" },
+        { kr: "조용히 해주세요", rom: "Jo-yong-hi hae-ju-se-yo", en: "Quiet please" }, { kr: "빈방 있어요?", rom: "Bin-bang is-seo-yo?", en: "Any rooms available?" }, { kr: "하룻밤 얼마예요?", rom: "Ha-rut-bam eol-ma-ye-yo?", en: "How much for one night?" }, { kr: "뷰가 좋아요", rom: "Byu-ga jo-a-yo", en: "Nice view" }, { kr: "잘 쉬다 가요", rom: "Jal swi-da ga-yo", en: "Had a good stay" }
+    ]},
+    "cat9": { emoji: "🚨", name: "Emergency", data: [
+        { kr: "도와주세요!", rom: "Do-wa-ju-se-yo!", en: "Help me!" }, { kr: "경찰 불러주세요", rom: "Gyeong-chal bul-leo-ju-se-yo", en: "Call the police" }, { kr: "구급차 불러주세요", rom: "Gu-geup-cha bul-leo-ju-se-yo", en: "Call an ambulance" }, { kr: "병원 가야 해요", rom: "Byeong-won ga-ya hae-yo", en: "I need a hospital" }, { kr: "아파요", rom: "A-pa-yo", en: "It hurts/I'm sick" },
+        { kr: "지갑 잃어버렸어요", rom: "Ji-gap il-eo-beo-ryeos-seo-yo", en: "Lost my wallet" }, { kr: "핸드폰 잃어버렸어요", rom: "Haen-deu-pon il-eo-beo-ryeos-seo-yo", en: "Lost my phone" }, { kr: "가방 없어졌어요", rom: "Ga-bang eob-seo-jyeos-seo-yo", en: "Bag is gone" }, { kr: "여권 잃어버렸어요", rom: "Yeo-gwon il-eo-beo-ryeos-seo-yo", en: "Lost my passport" }, { kr: "길을 잃었어요", rom: "Gil-eul il-eos-seo-yo", en: "I'm lost" },
+        { kr: "도둑이야!", rom: "Do-du-gi-ya!", en: "Thief!" }, { kr: "불이야!", rom: "Bul-i-ya!", en: "Fire!" }, { kr: "건드리지 마세요", rom: "Geon-deu-ri-ji ma-se-yo", en: "Don't touch me" }, { kr: "하지 마세요", rom: "Ha-ji ma-se-yo", en: "Don't do that" }, { kr: "저리 가세요", rom: "Jeo-ri ga-se-yo", en: "Go away" },
+        { kr: "위험해요", rom: "Wi-heom-hae-yo", en: "It's dangerous" }, { kr: "여기 어디예요?", rom: "Yeo-gi eo-di-ye-yo?", en: "Where is this?" }, { kr: "배 아파요", rom: "Bae a-pa-yo", en: "Stomach ache" }, { kr: "열나요", rom: "Yeol-na-yo", en: "I have a fever" }, { kr: "약국 가고 싶어요", rom: "Yak-guk ga-go sip-eo-yo", en: "Want to go to pharmacy" }
+    ]},
+    "cat10": { emoji: "🎭", name: "Social/Reaction", data: [
+        { kr: "대박!", rom: "Dae-bak!", en: "Awesome!" }, { kr: "진짜요?", rom: "Jin-jja-yo?", en: "Really?" }, { kr: "우와!", rom: "U-wa!", en: "Wow!" }, { kr: "귀여워요", rom: "Gwi-yeo-wo-yo", en: "It's cute" }, { kr: "예뻐요", rom: "Ye-ppeo-yo", en: "It's pretty" },
+        { kr: "멋있어요", rom: "Meot-is-seo-yo", en: "It's cool" }, { kr: "재미있어요", rom: "Jae-mi-is-seo-yo", en: "It's fun" }, { kr: "슬퍼요", rom: "Seul-ppeo-yo", en: "It's sad" }, { kr: "웃겨요", rom: "Ut-gyeo-yo", en: "It's funny" }, { kr: "친구 해요", rom: "Chin-gu hae-yo", en: "Let's be friends" },
+        { kr: "사진 찍어요", rom: "Sa-jin jjik-eo-yo", en: "Take a photo" }, { kr: "인스타그램 해요?", rom: "In-seu-ta-geu-raem hae-yo?", en: "Do you have IG?" }, { kr: "아이디 뭐예요?", rom: "A-i-di mwo-ye-yo?", en: "What's your ID?" }, { kr: "한국 친구 사귀고 싶어요", rom: "Han-guk chin-gu sa-gwi-go sip-eo-yo", en: "Want to make KR friends" }, { kr: "배고파요", rom: "Bae-go-pa-yo", en: "I'm hungry" },
+        { kr: "목말라요", rom: "Mok-mal-la-yo", en: "I'm thirsty" }, { kr: "피곤해요", rom: "Pi-gon-hae-yo", en: "I'm tired" }, { kr: "보고 싶어요", rom: "Bo-go sip-eo-yo", en: "I miss you" }, { kr: "사랑해요", rom: "Sa-rang-hae-yo", en: "I love you" }, { kr: "화이팅!", rom: "Hwa-i-ting!", en: "Fighting!/Cheers!" }
+    ]}
+};
+
+    const recognition = (window.SpeechRecognition || window.webkitSpeechRecognition) ? new (window.SpeechRecognition || window.webkitSpeechRecognition)() : null;
+    if (recognition) { recognition.lang = 'ko-KR'; }
+
+    function initMenu() {
+    const list = document.getElementById('category-list');
+    if (!list) return;
+
+    // 1. 문자열 변수에 모든 카테고리 HTML을 먼저 다 담습니다.
+    let html = "";
+    Object.keys(allQuizData).forEach(catId => {
+        const cat = allQuizData[catId];
+        html += `
+            <div class="cat-btn" onclick="startQuiz('${catId}')">
+                <span class="emoji">${cat.emoji}</span>
+                <span>${cat.name}</span>
+            </div>`;
+    });
+
+    // 2. 마지막에 한 번만 화면에 그려줍니다. (이게 훨씬 빠릅니다!)
+    list.innerHTML = html;
+}
+
+    function startQuiz(catId) {
+        activeCatId = catId; currentCategoryData = allQuizData[catId].data;
+        currentIdx = 0;
+        document.getElementById('menu-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        document.getElementById('top-open-btn').style.display = 'block';
+        loadQuiz(true); 
+    }
+
+    function loadQuiz(autoSpeak = false) {
+        resetRecognitionState();
+        const data = currentCategoryData[currentIdx];
+        document.getElementById('situation').textContent = `${allQuizData[activeCatId].name}`;
+        document.getElementById('korean-sentence').textContent = data.kr;
+        document.getElementById('romanization').textContent = data.rom; 
+        document.getElementById('feedback').textContent = "";
+        const container = document.getElementById('options-container');
+        container.innerHTML = "";
+        
+        let choices = [{text: data.en, isCorrect: true}];
+        let others = currentCategoryData.filter(item => item.en !== data.en);
+        shuffleArray(others);
+        choices.push({text: others[0].en, isCorrect: false});
+        choices.push({text: others[1].en, isCorrect: false});
+        shuffleArray(choices);
+
+        choices.forEach((choice, i) => {
+            const btn = document.createElement('button'); btn.className = 'opt-item';
+            btn.textContent = (i + 1) + ". " + choice.text;
+            btn.onclick = () => checkAnswer(choice.isCorrect);
+            container.appendChild(btn);
+        });
+        if (autoSpeak) { setTimeout(speak, 1000); }
+    }
+
+    function checkAnswer(isCorrect) {
+        const feedback = document.getElementById('feedback');
+        if (isCorrect) {
+            feedback.textContent = "Correct!";
+            feedback.style.color = "#22c55e";
+            setTimeout(nextQuiz, 1200);
+        } else {
+            feedback.textContent = "Try Again";
+            feedback.style.color = "#ef4444";
+        }
+    }
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function resetRecognitionState() {
+        if (silenceTimer) clearTimeout(silenceTimer);
+        if (recognition) { try { recognition.stop(); } catch(e) {} }
+        document.getElementById('mic-btn').classList.remove('recording');
+    }
+
+    function startSpeechRecognition() {
+        if (!recognition) return;
+        resetRecognitionState();
+        const micBtn = document.getElementById('mic-btn');
+        const feedback = document.getElementById('feedback');
+        micBtn.classList.add('recording');
+        
+        feedback.textContent = "Please speak now...";
+        feedback.style.color = "#4f46e5";
+        
+        recognition.start();
+        silenceTimer = setTimeout(() => {
+            resetRecognitionState();
+            feedback.textContent = "No voice detected. Try again!";
+            feedback.style.color = "#ef4444";
+        }, 3500);
+
+        recognition.onresult = (event) => {
+            clearTimeout(silenceTimer);
+            const speech = event.results[0][0].transcript;
+            const target = currentCategoryData[currentIdx].kr.replace(/[?!\s~]/g,'');
+            const voiced = speech.replace(/[?!\s~]/g,'');
+            if (voiced.includes(target) || target.includes(voiced)) {
+                feedback.textContent = "Excellent!";
+                feedback.style.color = "#22c55e";
+            } else {
+                feedback.textContent = "Try Again";
+                feedback.style.color = "#ef4444";
+            }
+            micBtn.classList.remove('recording');
+        };
+        recognition.onerror = () => resetRecognitionState();
+        recognition.onend = () => micBtn.classList.remove('recording');
+    }
+
+    function nextQuiz() {
+        resetRecognitionState();
+        currentIdx++;
+        if (currentIdx < currentCategoryData.length) {
+            loadQuiz(true);
+        } else {
+            goHome();
+        }
+    }
+
+    function speak() {
+        window.speechSynthesis.cancel();
+        const msg = new SpeechSynthesisUtterance(document.getElementById('korean-sentence').textContent);
+        msg.lang = 'ko-KR'; msg.rate = 0.8; window.speechSynthesis.speak(msg);
+    }
+
+    function goHome() {
+        resetRecognitionState();
+        document.getElementById('menu-screen').classList.add('active');
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('top-open-btn').style.display = 'none';
+    }
+
+    const adTexts = [
+        "No internet in Korea? You'll need data!",
+        "Maps won't work without internet",
+        "Travel Korea stress-free with eSIM",
+        "Instant internet access in Korea"
+    ];
+    
+    let adIdx = 0;
+    setInterval(() => {
+        adIdx = (adIdx + 1) % adTexts.length;
+        const el = document.getElementById("ad-content");
+        if(el) {
+            el.style.animation = 'none';
+            el.offsetHeight; // 애니메이션 리셋을 위한 트리거
+            el.style.animation = 'fadeMove 0.6s ease-out';
+            el.innerText = adTexts[adIdx];
+        }
+    }, 4500);
+
+    document.addEventListener('DOMContentLoaded', () => {
+    initMenu();
+});
+</script>
+</body>
+</html>
